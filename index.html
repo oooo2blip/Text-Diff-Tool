@@ -600,7 +600,6 @@
             }
         }
 
-        // LCS 算法实现
         function computeLCS(arr1, arr2) {
             const m = arr1.length;
             const n = arr2.length;
@@ -623,7 +622,7 @@
                     lcs.unshift({ value: arr1[i - 1], idx1: i - 1, idx2: j - 1 });
                     i--;
                     j--;
-                } else if (dp[i - 1][j] > dp[i][j - 1]) {
+                } else if (dp[i - 1][j] >= dp[i][j - 1]) {
                     i--;
                 } else {
                     j--;
@@ -633,32 +632,13 @@
             return lcs;
         }
 
-        // 计算差异
-        function computeDiff(original, modified, ignoreWhitespace) {
-            let processText = (text) => text;
-            if (ignoreWhitespace) {
-                processText = (text) => text.replace(/\s+/g, '');
-            }
-            
-            const originalItems = isWordGranularity 
-                ? original.split(/(\s+)/).filter(s => s.length > 0)
-                : original.split('\n');
-            
-            const modifiedItems = isWordGranularity
-                ? modified.split(/(\s+)/).filter(s => s.length > 0)
-                : modified.split('\n');
-            
-            const lcs = computeLCS(
-                originalItems.map(processText),
-                modifiedItems.map(processText)
-            );
-            
+        function buildDiffFromLCS(lcs, originalItems, modifiedItems, startIdx1, startIdx2) {
             const diff = [];
-            let i1 = 0, i2 = 0;
+            let i1 = startIdx1, i2 = startIdx2;
             
             for (const lcsItem of lcs) {
-                const realIdx1 = lcsItem.idx1;
-                const realIdx2 = lcsItem.idx2;
+                const realIdx1 = lcsItem.idx1 + startIdx1;
+                const realIdx2 = lcsItem.idx2 + startIdx2;
                 
                 while (i1 < realIdx1) {
                     diff.push({ type: 'removed', value: originalItems[i1], lineNumber: i1 + 1 });
@@ -675,17 +655,102 @@
                 i2++;
             }
             
-            while (i1 < originalItems.length) {
-                diff.push({ type: 'removed', value: originalItems[i1], lineNumber: i1 + 1 });
+            return { diff, i1, i2 };
+        }
+
+        function computeDiff(original, modified, ignoreWhitespace) {
+            let processText = (text) => text;
+            if (ignoreWhitespace) {
+                processText = (text) => text.replace(/\s+/g, '');
+            }
+            
+            const originalItems = isWordGranularity 
+                ? original.split(/(\s+)/).filter(s => s.length > 0)
+                : original.split('\n');
+            
+            const modifiedItems = isWordGranularity
+                ? modified.split(/(\s+)/).filter(s => s.length > 0)
+                : modified.split('\n');
+            
+            const originalProcessed = originalItems.map(processText);
+            const modifiedProcessed = modifiedItems.map(processText);
+            
+            let start1 = 0, start2 = 0;
+            let end1 = originalItems.length - 1;
+            let end2 = modifiedItems.length - 1;
+            
+            const prefixDiff = [];
+            while (start1 <= end1 && start2 <= end2 && originalProcessed[start1] === modifiedProcessed[start2]) {
+                prefixDiff.push({ 
+                    type: 'unchanged', 
+                    value: originalItems[start1], 
+                    lineNumber: start1 + 1, 
+                    lineNumber2: start2 + 1 
+                });
+                start1++;
+                start2++;
+            }
+            
+            const suffixDiff = [];
+            while (end1 >= start1 && end2 >= start2 && originalProcessed[end1] === modifiedProcessed[end2]) {
+                suffixDiff.unshift({ 
+                    type: 'unchanged', 
+                    value: originalItems[end1], 
+                    lineNumber: end1 + 1, 
+                    lineNumber2: end2 + 1 
+                });
+                end1--;
+                end2--;
+            }
+            
+            let middleDiff = [];
+            let i1 = start1, i2 = start2;
+            
+            if (start1 <= end1 || start2 <= end2) {
+                const middleOriginal = originalProcessed.slice(start1, end1 + 1);
+                const middleModified = modifiedProcessed.slice(start2, end2 + 1);
+                
+                const middleOriginalItems = originalItems.slice(start1, end1 + 1);
+                const middleModifiedItems = modifiedItems.slice(start2, end2 + 1);
+                
+                if (middleOriginal.length === 0) {
+                    for (let k = 0; k < middleModified.length; k++) {
+                        middleDiff.push({ 
+                            type: 'added', 
+                            value: middleModifiedItems[k], 
+                            lineNumber: start2 + k + 1 
+                        });
+                    }
+                    i2 = end2 + 1;
+                } else if (middleModified.length === 0) {
+                    for (let k = 0; k < middleOriginal.length; k++) {
+                        middleDiff.push({ 
+                            type: 'removed', 
+                            value: middleOriginalItems[k], 
+                            lineNumber: start1 + k + 1 
+                        });
+                    }
+                    i1 = end1 + 1;
+                } else {
+                    const lcs = computeLCS(middleOriginal, middleModified);
+                    const result = buildDiffFromLCS(lcs, middleOriginalItems, middleModifiedItems, start1, start2);
+                    middleDiff = result.diff;
+                    i1 = result.i1;
+                    i2 = result.i2;
+                }
+            }
+            
+            while (i1 <= end1) {
+                middleDiff.push({ type: 'removed', value: originalItems[i1], lineNumber: i1 + 1 });
                 i1++;
             }
             
-            while (i2 < modifiedItems.length) {
-                diff.push({ type: 'added', value: modifiedItems[i2], lineNumber: i2 + 1 });
+            while (i2 <= end2) {
+                middleDiff.push({ type: 'added', value: modifiedItems[i2], lineNumber: i2 + 1 });
                 i2++;
             }
             
-            return diff;
+            return [...prefixDiff, ...middleDiff, ...suffixDiff];
         }
 
         // 词级别的内联差异
