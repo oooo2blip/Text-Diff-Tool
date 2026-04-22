@@ -314,10 +314,29 @@
             gap: 0.3rem;
         }
 
-        .stat-item.added { color: #4ecdc4; }
-        .stat-item.removed { color: #ff6b6b; }
-        .stat-item.modified { color: #ffd93d; }
-        .stat-item.unchanged { color: #888; }
+        .stat-item.added { color: #3fb950; }
+        .stat-item.removed { color: #f85149; }
+        .stat-item.modified { color: #d29922; }
+        .stat-item.unchanged { color: #7d8590; }
+        .stat-item.similarity { color: #a371f7; }
+
+        .similarity-bar-container {
+            width: 80px;
+            height: 6px;
+            background-color: #2a3a5a;
+            border-radius: 3px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 0.4rem;
+        }
+
+        .similarity-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f85149 0%, #d29922 40%, #3fb950 70%, #3fb950 100%);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
 
         .result-content {
             flex: 1;
@@ -346,18 +365,35 @@
 
         /* 差异高亮样式 */
         .diff-line {
-            padding: 0.2rem 0.5rem;
+            padding: 0.25rem 0.6rem;
             display: flex;
             align-items: flex-start;
+            transition: background-color 0.15s ease;
+        }
+
+        .diff-line:hover {
+            filter: brightness(1.15);
         }
 
         .diff-line-number {
-            width: 50px;
+            width: 52px;
             text-align: right;
             padding-right: 1rem;
-            color: #666;
+            color: #484f58;
             user-select: none;
             flex-shrink: 0;
+            font-size: 13px;
+            min-width: 52px;
+        }
+
+        .diff-added .diff-line-number {
+            color: #3fb950;
+            font-weight: 600;
+        }
+
+        .diff-removed .diff-line-number {
+            color: #f85149;
+            font-weight: 600;
         }
 
         .diff-content {
@@ -367,35 +403,41 @@
         }
 
         .diff-added {
-            background-color: rgba(78, 205, 196, 0.15);
-            border-left: 3px solid #4ecdc4;
+            background-color: rgba(46, 160, 67, 0.25);
+            border-left: 3px solid #3fb950;
+            color: #e6edf3;
         }
 
         .diff-removed {
-            background-color: rgba(255, 107, 107, 0.15);
-            border-left: 3px solid #ff6b6b;
+            background-color: rgba(248, 81, 73, 0.25);
+            border-left: 3px solid #f85149;
+            color: #e6edf3;
         }
 
         .diff-modified {
-            background-color: rgba(255, 217, 61, 0.15);
-            border-left: 3px solid #ffd93d;
+            background-color: rgba(210, 153, 34, 0.25);
+            border-left: 3px solid #d29922;
+            color: #e6edf3;
         }
 
         .diff-unchanged {
-            color: #888;
+            color: #7d8590;
         }
 
         .diff-inline-added {
-            background-color: rgba(78, 205, 196, 0.4);
-            padding: 0.1rem 0.3rem;
+            background-color: rgba(46, 160, 67, 0.55);
+            padding: 0.15rem 0.35rem;
             border-radius: 3px;
+            color: #fff;
+            font-weight: 500;
         }
 
         .diff-inline-removed {
-            background-color: rgba(255, 107, 107, 0.4);
-            padding: 0.1rem 0.3rem;
+            background-color: rgba(248, 81, 73, 0.55);
+            padding: 0.15rem 0.35rem;
             border-radius: 3px;
             text-decoration: line-through;
+            color: #fff;
         }
 
         /* 空状态 */
@@ -414,6 +456,96 @@
             height: 64px;
             margin-bottom: 1rem;
             opacity: 0.5;
+        }
+
+        /* 文件按钮样式 */
+        .file-btn {
+            background-color: #2a3a5a;
+            color: #00d4aa;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .file-btn:hover {
+            background-color: #3a4a6a;
+            transform: translateY(-1px);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* 导航按钮样式 */
+        .nav-btn {
+            background: linear-gradient(135deg, #00d4aa 0%, #00a88f 100%);
+            color: #1a1a2e;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 212, 170, 0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 212, 170, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: #2a3a5a;
+            color: #7d8590;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .nav-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .nav-indicator {
+            color: #888;
+            font-size: 0.85rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* 复制按钮样式 */
+        .copy-btn {
+            background-color: #2a3a5a;
+            color: #00d4aa;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background-color: #3a4a6a;
+            transform: translateY(-1px);
+        }
+
+        .copy-btn:active {
+            background-color: #1a2a4a;
+            transform: translateY(0);
+        }
+
+        .copy-btn.success {
+            background-color: #3fb950;
+            color: #fff;
         }
 
         /* 滚动条样式 */
@@ -451,9 +583,15 @@
             <div class="text-container">
                 <div class="text-header">
                     <span>原始文本</span>
-                    <span class="text-stats" id="original-stats">行: 0 | 字符: 0</span>
+                    <div style="display: flex; align-items: center; gap: 0.8rem;">
+                        <button class="file-btn" onclick="document.getElementById('original-file').click()">
+                            选择文件
+                        </button>
+                        <input type="file" id="original-file" class="file-input" accept=".txt,.md,.json" onchange="loadFile('original', this)">
+                        <span class="text-stats" id="original-stats">行: 0 | 字符: 0</span>
+                    </div>
                 </div>
-                <textarea id="original-text" placeholder="请输入原始文本..." oninput="updateStats('original')"></textarea>
+                <textarea id="original-text" placeholder="示例（在这里粘贴你的原文）：&#10;&#10;今天天气真好，我们决定去公园散步。&#10;小明带了面包和水，小红带了一本好看的书。&#10;他们在湖边的长椅上坐了一下午。&#10;&#10;—— 直接粘贴或输入要对比的原始文本 ——" oninput="updateStats('original')"></textarea>
             </div>
 
             <!-- 交换按钮 -->
@@ -469,9 +607,15 @@
             <div class="text-container">
                 <div class="text-header">
                     <span>修改后文本</span>
-                    <span class="text-stats" id="modified-stats">行: 0 | 字符: 0</span>
+                    <div style="display: flex; align-items: center; gap: 0.8rem;">
+                        <button class="file-btn" onclick="document.getElementById('modified-file').click()">
+                            选择文件
+                        </button>
+                        <input type="file" id="modified-file" class="file-input" accept=".txt,.md,.json" onchange="loadFile('modified', this)">
+                        <span class="text-stats" id="modified-stats">行: 0 | 字符: 0</span>
+                    </div>
                 </div>
-                <textarea id="modified-text" placeholder="请输入修改后文本..." oninput="updateStats('modified')"></textarea>
+                <textarea id="modified-text" placeholder="示例（在这里粘贴修改后的文本）：&#10;&#10;今天天气特别棒，我们决定去公园野餐。&#10;小明带了三明治和果汁，小红带了一本好看的漫画书。&#10;他们在湖边的草坪上玩了一下午。&#10;&#10;—— 直接粘贴或输入修改后的版本 ——" oninput="updateStats('modified')"></textarea>
             </div>
         </section>
 
@@ -512,20 +656,48 @@
         <!-- 结果区域 -->
         <section class="result-section">
             <div class="result-header">
-                <span>对比结果</span>
-                <div class="result-stats" id="result-stats" style="display: none;">
-                    <span class="stat-item added">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#4ecdc4"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                        新增: <span id="added-count">0</span>
-                    </span>
-                    <span class="stat-item removed">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#ff6b6b"><path d="M19 13H5v-2h14v2z"/></svg>
-                        删除: <span id="removed-count">0</span>
-                    </span>
-                    <span class="stat-item unchanged">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#888"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                        未改: <span id="unchanged-count">0</span>
-                    </span>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span>对比结果</span>
+                    <!-- 差异导航 -->
+                    <div class="control-group" id="nav-controls" style="display: none;">
+                        <button class="nav-btn" id="prev-diff-btn" onclick="navigateDiff(-1)" title="上一个差异">
+                            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                        </button>
+                        <span class="nav-indicator" id="diff-indicator">0/0</span>
+                        <button class="nav-btn" id="next-diff-btn" onclick="navigateDiff(1)" title="下一个差异">
+                            <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <!-- 复制按钮 -->
+                    <div id="copy-controls" style="display: none; gap: 0.5rem;">
+                        <button class="copy-btn" onclick="copyDiffLines('added')" title="复制所有新增行">复制新增</button>
+                        <button class="copy-btn" onclick="copyDiffLines('removed')" title="复制所有删除行">复制删除</button>
+                        <button class="copy-btn" onclick="copyDiffLines('all')" title="复制所有差异">复制差异</button>
+                        <button class="copy-btn" onclick="exportDiff()" title="导出对比结果">导出结果</button>
+                    </div>
+                    <div class="result-stats" id="result-stats" style="display: none;">
+                        <span class="stat-item added">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#3fb950"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            新增: <span id="added-count">0</span>
+                        </span>
+                        <span class="stat-item removed">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#f85149"><path d="M19 13H5v-2h14v2z"/></svg>
+                            删除: <span id="removed-count">0</span>
+                        </span>
+                        <span class="stat-item unchanged">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#7d8590"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                            未改: <span id="unchanged-count">0</span>
+                        </span>
+                        <span class="stat-item similarity" id="similarity-item" style="display:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#a371f7"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                            相似度: <span id="similarity-percent">0</span>%
+                            <div class="similarity-bar-container">
+                                <div class="similarity-bar-fill" id="similarity-bar"></div>
+                            </div>
+                        </span>
+                    </div>
                 </div>
             </div>
             <div class="result-content" id="result-content">
@@ -542,6 +714,8 @@
     <script>
         let viewMode = 'split';
         let isWordGranularity = false;
+        let currentDiffIndex = -1;
+        let diffElements = [];
 
         // 更新统计信息
         function updateStats(type) {
@@ -849,6 +1023,16 @@
             document.getElementById('added-count').textContent = addedCount;
             document.getElementById('removed-count').textContent = removedCount;
             document.getElementById('unchanged-count').textContent = unchangedCount;
+
+            // 计算并显示相似度
+            const total = addedCount + removedCount + unchangedCount;
+            if (total > 0) {
+                const similarity = Math.round((unchangedCount / total) * 100);
+                document.getElementById('similarity-percent').textContent = similarity;
+                document.getElementById('similarity-bar').style.width = similarity + '%';
+                document.getElementById('similarity-item').style.display = 'flex';
+            }
+
             resultStats.style.display = 'flex';
             
             let html = '';
@@ -1033,13 +1217,20 @@
             }
             
             resultContent.innerHTML = html;
+            setTimeout(initDiffNavigation, 50);
         }
 
         function showEmptyState() {
             const resultContent = document.getElementById('result-content');
             const resultStats = document.getElementById('result-stats');
+            const navControls = document.getElementById('nav-controls');
+            const copyControls = document.getElementById('copy-controls');
             
             resultStats.style.display = 'none';
+            navControls.style.display = 'none';
+            copyControls.style.display = 'none';
+            document.getElementById('similarity-item').style.display = 'none';
+            document.getElementById('similarity-bar').style.width = '0%';
             resultContent.innerHTML = `
                 <div class="empty-state" id="empty-state">
                     <svg viewBox="0 0 24 24" fill="currentColor">
@@ -1048,6 +1239,186 @@
                     <p>请输入文本并点击"对比"按钮查看结果</p>
                 </div>
             `;
+            
+            currentDiffIndex = -1;
+            diffElements = [];
+        }
+
+        // 加载文件
+        function loadFile(type, input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const textarea = document.getElementById(type + '-text');
+                textarea.value = e.target.result;
+                updateStats(type);
+            };
+            reader.onerror = function() {
+                alert('文件读取失败，请重试');
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        // 初始化差异导航
+        function initDiffNavigation() {
+            const navControls = document.getElementById('nav-controls');
+            const copyControls = document.getElementById('copy-controls');
+            
+            if (viewMode === 'split') {
+                diffElements = document.querySelectorAll('.split-panel .diff-added, .split-panel .diff-removed');
+            } else {
+                diffElements = document.querySelectorAll('.diff-added, .diff-removed');
+            }
+
+            if (diffElements.length > 0) {
+                navControls.style.display = 'flex';
+                copyControls.style.display = 'flex';
+                currentDiffIndex = -1;
+                updateNavButtons();
+            } else {
+                navControls.style.display = 'none';
+                copyControls.style.display = 'none';
+            }
+        }
+
+        // 更新导航按钮状态
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-diff-btn');
+            const nextBtn = document.getElementById('next-diff-btn');
+            const indicator = document.getElementById('diff-indicator');
+
+            prevBtn.disabled = currentDiffIndex <= 0;
+            nextBtn.disabled = currentDiffIndex >= diffElements.length - 1;
+            
+            if (diffElements.length > 0) {
+                indicator.textContent = `${currentDiffIndex + 1}/${diffElements.length}`;
+            } else {
+                indicator.textContent = '0/0';
+            }
+        }
+
+        // 导航到指定差异
+        function navigateDiff(direction) {
+            if (diffElements.length === 0) return;
+
+            currentDiffIndex += direction;
+            
+            if (currentDiffIndex < 0) currentDiffIndex = 0;
+            if (currentDiffIndex >= diffElements.length) currentDiffIndex = diffElements.length - 1;
+
+            const targetElement = diffElements[currentDiffIndex];
+            targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            diffElements.forEach((el, idx) => {
+                if (idx === currentDiffIndex) {
+                    el.style.boxShadow = '0 0 0 2px #00d4aa';
+                    el.style.transition = 'box-shadow 0.3s ease';
+                } else {
+                    el.style.boxShadow = 'none';
+                }
+            });
+
+            updateNavButtons();
+        }
+
+        // 复制差异行
+        function copyDiffLines(type) {
+            if (!lastDiff) {
+                alert('没有对比结果可复制');
+                return;
+            }
+
+            let lines = [];
+            lastDiff.forEach(item => {
+                if (type === 'added' && item.type === 'added') {
+                    lines.push(item.value);
+                } else if (type === 'removed' && item.type === 'removed') {
+                    lines.push(item.value);
+                } else if (type === 'all' && (item.type === 'added' || item.type === 'removed')) {
+                    const prefix = item.type === 'added' ? '+ ' : '- ';
+                    lines.push(prefix + item.value);
+                }
+            });
+
+            if (lines.length === 0) {
+                alert(`没有${type === 'added' ? '新增' : type === 'removed' ? '删除' : '差异'}行可复制`);
+                return;
+            }
+
+            const text = lines.join('\n');
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '已复制';
+                btn.classList.add('success');
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('success');
+                }, 1500);
+            }).catch(() => {
+                alert('复制失败，请手动复制');
+            });
+        }
+
+        // 导出对比结果
+        function exportDiff() {
+            if (!lastDiff) {
+                alert('没有对比结果可导出');
+                return;
+            }
+
+            let lines = [];
+            lines.push('=== 文本对比结果 ===');
+            lines.push(`生成时间: ${new Date().toLocaleString()}`);
+            lines.push('');
+            lines.push('--- 统计信息 ---');
+            
+            let addedCount = 0, removedCount = 0, unchangedCount = 0;
+            lastDiff.forEach(item => {
+                if (item.type === 'added') addedCount++;
+                else if (item.type === 'removed') removedCount++;
+                else unchangedCount++;
+            });
+            
+            lines.push(`新增行数: ${addedCount}`);
+            lines.push(`删除行数: ${removedCount}`);
+            lines.push(`未改行数: ${unchangedCount}`);
+            lines.push('');
+            lines.push('--- 对比详情 ---');
+            lines.push('');
+
+            lastDiff.forEach(item => {
+                if (item.type === 'added') {
+                    lines.push(`+ ${item.value}`);
+                } else if (item.type === 'removed') {
+                    lines.push(`- ${item.value}`);
+                } else {
+                    lines.push(`  ${item.value}`);
+                }
+            });
+
+            const content = lines.join('\n');
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `diff-result-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '已导出';
+            btn.classList.add('success');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('success');
+            }, 1500);
         }
     </script>
 </body>
