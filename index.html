@@ -672,10 +672,10 @@
                 <div style="display: flex; align-items: center; gap: 1rem;">
                     <!-- 复制按钮 -->
                     <div id="copy-controls" style="display: none; gap: 0.5rem;">
-                        <button class="copy-btn" onclick="copyDiffLines('added')" title="复制所有新增行">复制新增</button>
-                        <button class="copy-btn" onclick="copyDiffLines('removed')" title="复制所有删除行">复制删除</button>
-                        <button class="copy-btn" onclick="copyDiffLines('all')" title="复制所有差异">复制差异</button>
-                        <button class="copy-btn" onclick="exportDiff()" title="导出对比结果">导出结果</button>
+                        <button class="copy-btn" onclick="copyDiffLines('added', this)" title="复制所有新增行">复制新增</button>
+                        <button class="copy-btn" onclick="copyDiffLines('removed', this)" title="复制所有删除行">复制删除</button>
+                        <button class="copy-btn" onclick="copyDiffLines('all', this)" title="复制所有差异">复制差异</button>
+                        <button class="copy-btn" onclick="exportDiff(this)" title="导出对比结果">导出结果</button>
                     </div>
                     <div class="result-stats" id="result-stats" style="display: none;">
                         <span class="stat-item added">
@@ -1325,7 +1325,7 @@
         }
 
         // 复制差异行
-        function copyDiffLines(type) {
+        function copyDiffLines(type, btn) {
             if (!lastDiff) {
                 alert('没有对比结果可复制');
                 return;
@@ -1349,22 +1349,40 @@
             }
 
             const text = lines.join('\n');
+            const originalText = btn.textContent;
+
             navigator.clipboard.writeText(text).then(() => {
-                const btn = event.target;
-                const originalText = btn.textContent;
                 btn.textContent = '已复制';
                 btn.classList.add('success');
                 setTimeout(() => {
                     btn.textContent = originalText;
                     btn.classList.remove('success');
                 }, 1500);
-            }).catch(() => {
-                alert('复制失败，请手动复制');
+            }).catch((err) => {
+                console.error('复制失败:', err);
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    btn.textContent = '已复制';
+                    btn.classList.add('success');
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.classList.remove('success');
+                    }, 1500);
+                } catch (e) {
+                    alert('复制失败，请手动复制');
+                }
+                document.body.removeChild(textarea);
             });
         }
 
         // 导出对比结果
-        function exportDiff() {
+        function exportDiff(btn) {
             if (!lastDiff) {
                 alert('没有对比结果可导出');
                 return;
@@ -1411,7 +1429,6 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            const btn = event.target;
             const originalText = btn.textContent;
             btn.textContent = '已导出';
             btn.classList.add('success');
